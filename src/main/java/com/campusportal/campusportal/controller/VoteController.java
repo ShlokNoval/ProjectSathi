@@ -25,13 +25,13 @@ public class VoteController {
     private UserRepository userRepository;
 
     @PostMapping("/{projectId}")
-    public String vote(@PathVariable Long projectId, Principal principal, RedirectAttributes redirectAttributes) {
+    public String vote(@PathVariable String projectId, Principal principal, RedirectAttributes redirectAttributes) {
 
         System.out.println("=== VOTE BUTTON CLICKED ===");
         System.out.println("Principal name: " + (principal != null ? principal.getName() : "NULL"));
 
         User user = userRepository.findByName(principal.getName());
-        Project project = projectRepository.findById(projectId).orElse(null);
+        Project project = projectRepository.findById(projectId);
 
         if (user == null) {
             System.out.println("ERROR: User not found in database!");

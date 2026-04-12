@@ -6,6 +6,7 @@ import com.campusportal.campusportal.model.User;
 import com.campusportal.campusportal.repository.ProjectRepository;
 import com.campusportal.campusportal.repository.TeamMemberRepository;
 import com.campusportal.campusportal.repository.UserRepository;
+import com.campusportal.campusportal.service.FileStorageService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -32,6 +33,8 @@ public class TeamController {
     private ProjectRepository projectRepository;
     @Autowired
     private UserRepository userRepository;
+    @Autowired
+    private FileStorageService fileStorageService;
 
     // ==================== COLLABORATE CARD - CREATE TEAM ====================
     @GetMapping("/create")
@@ -41,9 +44,9 @@ public class TeamController {
     }
 
     @PostMapping("/create")
-    public String createTeam(@RequestParam Long projectId, Principal principal, RedirectAttributes redirectAttributes) {
+    public String createTeam(@RequestParam String projectId, Principal principal, RedirectAttributes redirectAttributes) {
         User user = userRepository.findByName(principal.getName());
-        Project project = projectRepository.findById(projectId).orElse(null);
+        Project project = projectRepository.findById(projectId);
 
         if (user != null && project != null) {
             TeamMember member = new TeamMember();
@@ -58,8 +61,8 @@ public class TeamController {
 
     // ==================== JOIN TEAM BUTTON (GET FORM) ====================
     @GetMapping("/join/{projectId}")
-    public String joinProjectForm(@PathVariable Long projectId, Model model, Principal principal, RedirectAttributes redirectAttributes) {
-        Project project = projectRepository.findById(projectId).orElse(null);
+    public String joinProjectForm(@PathVariable String projectId, Model model, Principal principal, RedirectAttributes redirectAttributes) {
+        Project project = projectRepository.findById(projectId);
         if (project == null) {
             redirectAttributes.addFlashAttribute("error", "Protocol not found.");
             return "redirect:/projects/list";
@@ -72,13 +75,13 @@ public class TeamController {
 
     // ==================== JOIN TEAM SUBMIT (WITH RESUME) ====================
     @PostMapping("/join/{projectId}")
-    public String joinProjectSubmit(@PathVariable Long projectId, 
+    public String joinProjectSubmit(@PathVariable String projectId, 
                                     @RequestParam("resume") MultipartFile resume,
                                     @RequestParam("contactEmail") String contactEmail,
                                     @RequestParam("contactPhone") String contactPhone,
                                     Principal principal, RedirectAttributes redirectAttributes) {
         User user = userRepository.findByName(principal.getName());
-        Project project = projectRepository.findById(projectId).orElse(null);
+        Project project = projectRepository.findById(projectId);
 
         if (user == null || project == null) {
             redirectAttributes.addFlashAttribute("error", "Error joining team.");
@@ -98,7 +101,8 @@ public class TeamController {
             
             try {
                 if (!resume.isEmpty()) {
-                    member.setResumeFile(resume.getBytes());
+                    String fileName = fileStorageService.uploadFile(resume);
+                    member.setResumeUrl(fileName); // We store the internal filename
                     member.setResumeFileName(resume.getOriginalFilename());
                 }
             } catch (Exception e) {
@@ -116,28 +120,15 @@ public class TeamController {
 
     // ==================== DOWNLOAD RESUME ====================
     @GetMapping("/resume/{id}")
-    public ResponseEntity<byte[]> downloadResume(@PathVariable Long id) {
-        TeamMember member = teamMemberRepository.findById(id).orElse(null);
-        if (member == null || member.getResumeFile() == null) {
-            return ResponseEntity.notFound().build();
+    public String downloadResume(@PathVariable String id, RedirectAttributes redirectAttributes) {
+        TeamMember member = teamMemberRepository.findById(id);
+        if (member == null || member.getResumeUrl() == null) {
+            redirectAttributes.addFlashAttribute("error", "Resume not found.");
+            return "redirect:/projects/list";
         }
         
-        String filename = member.getResumeFileName();
-        if (filename == null || filename.isEmpty()) {
-            filename = "resume_document";
-        }
-
-        ContentDisposition contentDisposition = ContentDisposition.builder("attachment")
-                .filename(filename, StandardCharsets.UTF_8)
-                .build();
-
-        MediaType mediaType = MediaTypeFactory.getMediaType(filename)
-                .orElse(MediaType.APPLICATION_OCTET_STREAM);
-
-        return ResponseEntity.ok()
-                .header(HttpHeaders.CONTENT_DISPOSITION, contentDisposition.toString())
-                .contentType(mediaType)
-                .body(member.getResumeFile());
+        String url = fileStorageService.getDownloadUrl(member.getResumeUrl());
+        return "redirect:" + url;
     }
 
     // ==================== NEW: MY TEAMS / MY REQUESTS PAGE ====================
@@ -153,8 +144,8 @@ public class TeamController {
 
     // ==================== OWNER: MANAGE TEAM REQUESTS ====================
     @GetMapping("/manage/{projectId}")
-    public String manageTeamRequests(@PathVariable Long projectId, Model model, Principal principal, RedirectAttributes redirectAttributes) {
-        Project project = projectRepository.findById(projectId).orElse(null);
+    public String manageTeamRequests(@PathVariable String projectId, Model model, Principal principal, RedirectAttributes redirectAttributes) {
+        Project project = projectRepository.findById(projectId);
         if (project == null || principal == null || !project.getCreatedBy().getName().equals(principal.getName())) {
             redirectAttributes.addFlashAttribute("error", "Unauthorized access.");
             return "redirect:/projects/list";
@@ -171,8 +162,8 @@ public class TeamController {
     }
 
     @PostMapping("/approve/{memberId}")
-    public String approveJoinRequestOwner(@PathVariable Long memberId, Principal principal, RedirectAttributes redirectAttributes) {
-        TeamMember member = teamMemberRepository.findById(memberId).orElse(null);
+    public String approveJoinRequestOwner(@PathVariable String memberId, Principal principal, RedirectAttributes redirectAttributes) {
+        TeamMember member = teamMemberRepository.findById(memberId);
         if (member != null && member.getProject().getCreatedBy().getName().equals(principal.getName())) {
             member.setStatus("APPROVED");
             teamMemberRepository.save(member);
@@ -182,8 +173,8 @@ public class TeamController {
     }
 
     @PostMapping("/reject/{memberId}")
-    public String rejectJoinRequestOwner(@PathVariable Long memberId, Principal principal, RedirectAttributes redirectAttributes) {
-        TeamMember member = teamMemberRepository.findById(memberId).orElse(null);
+    public String rejectJoinRequestOwner(@PathVariable String memberId, Principal principal, RedirectAttributes redirectAttributes) {
+        TeamMember member = teamMemberRepository.findById(memberId);
         if (member != null && member.getProject().getCreatedBy().getName().equals(principal.getName())) {
             member.setStatus("REJECTED");
             // Alternatively, we could delete it, but status keeps a log

@@ -29,8 +29,8 @@ public class MilestoneController {
     private TeamMemberRepository teamMemberRepository;
 
     @GetMapping("/{projectId}")
-    public String milestonePage(@PathVariable Long projectId, Model model, java.security.Principal principal, org.springframework.web.servlet.mvc.support.RedirectAttributes redirectAttributes) {
-        Project project = projectRepository.findById(projectId).orElse(null);
+    public String milestonePage(@PathVariable String projectId, Model model, java.security.Principal principal, org.springframework.web.servlet.mvc.support.RedirectAttributes redirectAttributes) {
+        Project project = projectRepository.findById(projectId);
         
         if (project == null) {
             redirectAttributes.addFlashAttribute("error", "Protocol not found.");
@@ -64,9 +64,9 @@ public class MilestoneController {
     }
 
     @PostMapping("/add/{projectId}")
-    public String addMilestone(@PathVariable Long projectId,
+    public String addMilestone(@PathVariable String projectId,
                                @ModelAttribute Milestone milestone, java.security.Principal principal) {
-        Project project = projectRepository.findById(projectId).orElse(null);
+        Project project = projectRepository.findById(projectId);
         if (project != null && project.getCreatedBy() != null && principal != null && project.getCreatedBy().getName().equals(principal.getName())) {
             milestone.setProject(project);
             milestoneRepository.save(milestone);
@@ -75,9 +75,9 @@ public class MilestoneController {
     }
 
     @PostMapping("/progress/{projectId}")
-    public String updateProgress(@PathVariable Long projectId,
+    public String updateProgress(@PathVariable String projectId,
                                  @RequestParam int progress, java.security.Principal principal) {
-        Project project = projectRepository.findById(projectId).orElse(null);
+        Project project = projectRepository.findById(projectId);
         if (project != null && project.getCreatedBy() != null && principal != null && project.getCreatedBy().getName().equals(principal.getName())) {
             project.setProgress(progress);
             projectRepository.save(project);

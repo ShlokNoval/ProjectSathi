@@ -38,8 +38,8 @@ public class FacultyController {
     }
 
     @PostMapping("/approve/{id}")
-    public String approveProject(@PathVariable Long id, @RequestHeader(value = "referer", required = false) String referer, RedirectAttributes ra) {
-        Project project = projectRepository.findById(id).orElse(null);
+    public String approveProject(@PathVariable String id, @RequestHeader(value = "referer", required = false) String referer, RedirectAttributes ra) {
+        Project project = projectRepository.findById(id);
         if (project != null) {
             project.setStatus("APPROVED");
             projectRepository.save(project);
@@ -49,8 +49,8 @@ public class FacultyController {
     }
 
     @PostMapping("/reject/{id}")
-    public String rejectProject(@PathVariable Long id, @RequestHeader(value = "referer", required = false) String referer, RedirectAttributes ra) {
-        Project project = projectRepository.findById(id).orElse(null);
+    public String rejectProject(@PathVariable String id, @RequestHeader(value = "referer", required = false) String referer, RedirectAttributes ra) {
+        Project project = projectRepository.findById(id);
         if (project != null) {
             project.setStatus("REJECTED");
             projectRepository.save(project);

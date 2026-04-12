@@ -48,7 +48,7 @@ public class ProjectController {
     @GetMapping("/list")
     public String listProjects(Model model, Principal principal) {
         List<Project> projects;
-        Map<Long, Boolean> memberAccessMap = new HashMap<>();
+        Map<String, Boolean> memberAccessMap = new HashMap<>();
         
         if (principal != null) {
             User user = userRepository.findByName(principal.getName());
@@ -57,7 +57,7 @@ public class ProjectController {
             List<TeamMember> userMemberships = teamMemberRepository.findByUser(user).stream()
                 .filter(tm -> "APPROVED".equals(tm.getStatus()))
                 .collect(Collectors.toList());
-            List<Long> approvedProjectIds = userMemberships.stream()
+            List<String> approvedProjectIds = userMemberships.stream()
                 .map(tm -> tm.getProject().getId())
                 .collect(Collectors.toList());
                 

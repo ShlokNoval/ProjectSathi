@@ -1,28 +1,18 @@
 package com.campusportal.campusportal.model;
 
-import jakarta.persistence.*;
+import com.google.cloud.firestore.annotation.DocumentId;
 
-@Entity
-@Table(name = "team_members")
 public class TeamMember {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    @DocumentId
+    private String id;
 
-    @ManyToOne
-    @JoinColumn(name = "project_id")
     private Project project;
-
-    @ManyToOne
-    @JoinColumn(name = "user_id")
     private User user;
-
     private String status = "PENDING";
     
-    @Lob
-    @Column(columnDefinition="MEDIUMBLOB")
-    private byte[] resumeFile;
+    // Storing the URL to the file in Firebase Storage
+    private String resumeUrl;
     
     private String resumeFileName;
     private String contactEmail;
@@ -30,16 +20,16 @@ public class TeamMember {
 
     public TeamMember() {}
 
-    public Long getId() { return id; }
-    public void setId(Long id) { this.id = id; }
+    public String getId() { return id; }
+    public void setId(String id) { this.id = id; }
     public Project getProject() { return project; }
     public void setProject(Project project) { this.project = project; }
     public User getUser() { return user; }
     public void setUser(User user) { this.user = user; }
     public String getStatus() { return status; }
     public void setStatus(String status) { this.status = status; }
-    public byte[] getResumeFile() { return resumeFile; }
-    public void setResumeFile(byte[] resumeFile) { this.resumeFile = resumeFile; }
+    public String getResumeUrl() { return resumeUrl; }
+    public void setResumeUrl(String resumeUrl) { this.resumeUrl = resumeUrl; }
     public String getResumeFileName() { return resumeFileName; }
     public void setResumeFileName(String resumeFileName) { this.resumeFileName = resumeFileName; }
     public String getContactEmail() { return contactEmail; }

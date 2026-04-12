@@ -1,15 +1,12 @@
 package com.campusportal.campusportal.model;
 
-import jakarta.persistence.*;
-import java.time.LocalDateTime;
+import com.google.cloud.firestore.annotation.DocumentId;
+import java.util.Date;
 
-@Entity
-@Table(name = "projects")
 public class Project {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    @DocumentId
+    private String id;
 
     private String title;
     private String description;
@@ -18,16 +15,14 @@ public class Project {
     private int voteCount = 0;
     private int progress = 0;
 
-    @ManyToOne
-    @JoinColumn(name = "created_by")
     private User createdBy;
 
-    private LocalDateTime createdAt = LocalDateTime.now();
+    private Date createdAt = new Date();
 
     public Project() {}
 
-    public Long getId() { return id; }
-    public void setId(Long id) { this.id = id; }
+    public String getId() { return id; }
+    public void setId(String id) { this.id = id; }
     public String getTitle() { return title; }
     public void setTitle(String title) { this.title = title; }
     public String getDescription() { return description; }
@@ -42,6 +37,6 @@ public class Project {
     public void setProgress(int progress) { this.progress = progress; }
     public User getCreatedBy() { return createdBy; }
     public void setCreatedBy(User createdBy) { this.createdBy = createdBy; }
-    public LocalDateTime getCreatedAt() { return createdAt; }
-    public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
+    public Date getCreatedAt() { return createdAt; }
+    public void setCreatedAt(Date createdAt) { this.createdAt = createdAt; }
 }
