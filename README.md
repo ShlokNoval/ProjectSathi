@@ -2,8 +2,6 @@
 
 **InnovateHub** is a decentralized campus innovation portal designed to bridge the gap between visionary students and skilled collaborators. It provides a platform to pitch protocols (projects), build revolutionary teams, and track progress through verifiable milestones.
 
-![Project Banner](https://images.unsplash.com/photo-1517245327032-96a3383b7c97?auto=format&fit=crop&q=80&w=2670&ixlib=rb-4.0.3)
-
 ---
 
 ## 🛠 Tech Stack
