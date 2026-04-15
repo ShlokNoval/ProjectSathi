@@ -74,7 +74,3 @@ The project follows a modular Spring Boot MVC architecture with a decoupled data
 ## 🤝 Contributing
 
 We welcome innovation! Feel free to fork the repository and submit pull requests.
-
-## 📄 License
-
-This project is licensed under the MIT License.
